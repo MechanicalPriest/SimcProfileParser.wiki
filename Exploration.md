@@ -12,8 +12,63 @@ ItemId. The item can then be looked up in [item_data.inc](https://github.com/sim
 `sc_player.cpp:1700:player_t.init_items()` calls `1777:item.init()` to get item stats.
 
 `item.cpp:1260:item_t::init()` 
+This contains a bunch of methods to do various things, one of which is to use item data from the lookup to calculate through `decode_stats()` then `stat_value()`. 
+```c++
+  for ( size_t i = 0; i < range::size( parsed.data.stat_type_e ); i++ )
+  {
+    stat_e s = stat( i );
+    if ( s == STAT_NONE )
+      continue;
 
-**THERE IS A GAP HERE**
+    base_stats.add_stat( s, stat_value( i ) );
+    stats.add_stat( s, stat_value( i ) );
+  }
+```
+
+First `stat_type_e` is checked, then a `stat_e` is cast against the stat stat_type_e value as item_mod:
+
+```c++
+stat_e util::translate_item_mod( int item_mod )
+{
+  switch ( item_mod )
+  {
+    case ITEM_MOD_AGILITY:             return STAT_AGILITY;
+    case ITEM_MOD_STRENGTH:            return STAT_STRENGTH;
+    case ITEM_MOD_INTELLECT:           return STAT_INTELLECT;
+    case ITEM_MOD_SPIRIT:              return STAT_SPIRIT;
+    case ITEM_MOD_STAMINA:             return STAT_STAMINA;
+    case ITEM_MOD_DODGE_RATING:        return STAT_DODGE_RATING;
+    case ITEM_MOD_PARRY_RATING:        return STAT_PARRY_RATING;
+    case ITEM_MOD_BLOCK_RATING:        return STAT_BLOCK_RATING;
+    case ITEM_MOD_HIT_RATING:          return STAT_HIT_RATING;
+    case ITEM_MOD_CRIT_RATING:         return STAT_CRIT_RATING;
+    case ITEM_MOD_HASTE_RATING:        return STAT_HASTE_RATING;
+    case ITEM_MOD_EXPERTISE_RATING:    return STAT_EXPERTISE_RATING;
+    case ITEM_MOD_ATTACK_POWER:        return STAT_ATTACK_POWER;
+    case ITEM_MOD_RANGED_ATTACK_POWER: return STAT_ATTACK_POWER;
+    case ITEM_MOD_SPELL_POWER:         return STAT_SPELL_POWER;
+    case ITEM_MOD_MASTERY_RATING:      return STAT_MASTERY_RATING;
+    case ITEM_MOD_EXTRA_ARMOR:         return STAT_BONUS_ARMOR;
+    case ITEM_MOD_RESILIENCE_RATING:   return STAT_RESILIENCE_RATING;
+    case ITEM_MOD_PVP_POWER:           return STAT_PVP_POWER;
+    case ITEM_MOD_STRENGTH_AGILITY_INTELLECT: return STAT_STR_AGI_INT;
+    case ITEM_MOD_AGILITY_INTELLECT:   return STAT_AGI_INT;
+    case ITEM_MOD_STRENGTH_AGILITY:    return STAT_STR_AGI;
+    case ITEM_MOD_STRENGTH_INTELLECT:  return STAT_STR_INT;
+    case ITEM_MOD_VERSATILITY_RATING:  return STAT_VERSATILITY_RATING;
+    case ITEM_MOD_LEECH_RATING:        return STAT_LEECH_RATING;
+    case ITEM_MOD_SPEED_RATING:        return STAT_SPEED_RATING;
+    case ITEM_MOD_AVOIDANCE_RATING:    return STAT_AVOIDANCE_RATING;
+    case ITEM_MOD_CORRUPTION:          return STAT_CORRUPTION;
+    case ITEM_MOD_CORRUPTION_RESISTANCE: return STAT_CORRUPTION_RESISTANCE;
+    default:                           return STAT_NONE;
+  }
+}
+```
+
+The first enum is `item_mod_type` and it is translated to `stat_e` in `sc_enums.hpp:926`.
+
+This is used to determine what the stat is that it needs to calculate. Then it's added to the item based on the scaled stat calculations from `stat_value()`. `item.cpp:521:item_t::stat_value` then gets its value from `item_database::scaled_stat`.
 
 #### Scaled Stat calculations
 
