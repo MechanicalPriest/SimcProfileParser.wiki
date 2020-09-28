@@ -3,17 +3,19 @@
 
 ## Item stats
 
-1. Entry point
+#### Entry point
 
 ItemId. The item can then be looked up in [item_data.inc](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/item_data.inc).
 
-2. Items initialised at init_items()
+#### Items initialised at init_items()
 
 `sc_player.cpp:1700:player_t.init_items()` calls `1777:item.init()` to get item stats.
 
 `item.cpp:1260:item_t::init()` 
 
-### . Scaled Stat calculations
+**THERE IS A GAP HERE**
+
+#### Scaled Stat calculations
 
 `sc_item_data.cpp:458:item_database::scaled_stat` runs through calculating stat scaling.
 
@@ -81,9 +83,9 @@ int item_database::random_suffix_type( const dbc_item_data_t& item )
 }
 ```
 
-. Calculate item budget
+#### Calculate item budget
 
-Item budget is used as part of the stat scaling. The budget is calculated based on slot type and item quality.
+**Item budget** is used as part of the stat scaling. The budget is calculated based on slot type and item quality.
 
 The end result is a lookup against the `rand_prop_data_t` based on item level, slot type (which of the 5 values) and which set of propdata to use depends on the item quality.
 
@@ -116,6 +118,91 @@ https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/ra
       //orig_budget = orig_data.p_uncommon[ slot_type ];
     }
 ```
+#### Obtain socket penalty
+
+`sc_item_data.cpp:509` starts the block that has the meat of the calculations. It calculates the socket penalty, then the raw value, gets the stat type then apply the rating multipliers.
+
+We can mostly ignore socket penalty as it always seems to be 0 in bfa/sl items.
+
+The **raw stat** value is calculated as:
+```c++
+int v_raw = static_cast<int>(item.parsed.data.stat_alloc[ idx ] * item_budget * 0.0001 - v_socket_penalty + 0.5);
+```
+Using this specific rounding, and using the items stat allocation value, the item_budget from earlier and the socket penalty of 0 we end up with a **raw value** of how much stat there should be, as an integer.
+
+Then the **stat_type** is determined, this is the associated `stat_type_e` that relates to the same `idx` we're using for `stat_alloc` as part of the `item.parsed.data` properties. Cast this to a `item_mod_type` (found in [data_enums.hh](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/data_enums.hh):456) 
+```c++
+auto stat_type = static_cast<item_mod_type>( item.parsed.data.stat_type_e[ idx ] );
+```
+#### Apply rating multipliers
+
+Now we have the **stat type** and **raw stat** values, we can apply rating multipliers.
+
+```c++
+    if ( util::is_combat_rating( stat_type ) )
+    {
+      v_raw = static_cast<int>(apply_combat_rating_multiplier( item, as<double>( v_raw ) ));
+    }
+    else if ( stat_type == ITEM_MOD_STAMINA )
+    {
+      v_raw = static_cast<int>(apply_stamina_multiplier( item, as<double>( v_raw ) ));
+    }
+```
+
+Combat ratings are applied based on the type of stat. `util::is_combat_rating` is in `util.cpp:2846:is_combat_rating: and is a big switch statement against item_mod_type. This type comes from the same enum as the previous item_mod_type as previous.
+
+If it matches one of these types, then the `apply_combat_rating_multiplier` is run, if its stamina then `apply_stamina_multiplier` otherwise the value is already correct.
+
+#### apply_combat_rating_multiplier
+
+This is a busy set of nested methods that do a bunch of checks to properly apply the right rating. 
+
+First, if the `sc_item_data.cpp:1504:item_combat_rating_type` method returns rating type. This checks with a giant switch the `data_enums.hh:337:inventory_type` enum casted `data.inventory_type` item property and returns a `data_enums.hh:14:combat_rating_multiplier_type`.
+
+```c++
+combat_rating_multiplier_type item_database::item_combat_rating_type( const dbc_item_data_t& data )
+{
+  switch ( data.inventory_type )
+  {
+    case INVTYPE_NECK:
+    case INVTYPE_FINGER:
+      return CR_MULTIPLIER_JEWLERY;
+    case INVTYPE_TRINKET:
+      return CR_MULTIPLIER_TRINKET;
+    case INVTYPE_WEAPON:
+    case INVTYPE_2HWEAPON:
+    case INVTYPE_WEAPONMAINHAND:
+    case INVTYPE_WEAPONOFFHAND:
+    case INVTYPE_RANGED:
+    case INVTYPE_RANGEDRIGHT:
+    case INVTYPE_THROWN:
+      return CR_MULTIPLIER_WEAPON;
+    case INVTYPE_ROBE:
+    case INVTYPE_HEAD:
+    case INVTYPE_SHOULDERS:
+    case INVTYPE_CHEST:
+    case INVTYPE_CLOAK:
+    case INVTYPE_BODY:
+    case INVTYPE_WRISTS:
+    case INVTYPE_WAIST:
+    case INVTYPE_LEGS:
+    case INVTYPE_FEET:
+    case INVTYPE_SHIELD:
+    case INVTYPE_HOLDABLE:
+    case INVTYPE_HANDS:
+      return CR_MULTIPLIER_ARMOR;
+    default:
+      return CR_MULTIPLIER_INVALID;
+  }
+}
+```
+This then feeds into another overload of `apply_combat_rating_multiplier`.
+#### Applying the correct combat_rating_multiplier
+Now that we have **type**, a lookup is made on ilvl/type against the `__combat_ratings_mult_by_ilvl` data structure in `sc_scale_data.inc`.
+```
+__combat_ratings_mult_by_ilvl[type][ item_level - 1 ]
+```
+This is then multiplied against our earlier **raw value** to get a new value (referred to in the code still as raw value).
 
 
 ### Debugging
