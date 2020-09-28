@@ -1,8 +1,8 @@
 ItemData
 
-Raw generated file is [here]()
+Raw generated file is [here](https://raw.githubusercontent.com/simulationcraft/simc/shadowlands/engine/dbc/generated/item_data.inc)
 ```
-
+https://raw.githubusercontent.com/simulationcraft/simc/shadowlands/engine/dbc/generated/item_data.inc
 ```
 
 Contents
