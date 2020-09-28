@@ -4,6 +4,7 @@ Generated file is [here](https://github.com/simulationcraft/simc/blob/shadowland
 ```
 https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/item_data.inc
 ```
+**note**: oldest legion itemid was **157759**. oldest bfa itemid was **175010**. oldest SL at the moment is **184330**.
 
 Contents
 
