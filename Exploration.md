@@ -1,6 +1,123 @@
 
 ## Shadowlands
 
+## Item stats
+
+1. Entry point
+
+ItemId. The item can then be looked up in [item_data.inc](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/item_data.inc).
+
+2. Items initialised at init_items()
+
+`sc_player.cpp:1700:player_t.init_items()` calls `1777:item.init()` to get item stats.
+
+`item.cpp:1260:item_t::init()` 
+
+### . Scaled Stat calculations
+
+`sc_item_data.cpp:458:item_database::scaled_stat` runs through calculating stat scaling.
+
+**slot_type** is calculated at `479`
+```
+int slot_type = random_suffix_type( item.parsed.data );
+```
+`item_database::random_suffix_type` is a giant switch, returning the item type. 
+```c++
+int item_database::random_suffix_type( const dbc_item_data_t& item )
+{
+  switch ( item.item_class )
+  {
+    case ITEM_CLASS_WEAPON:
+      switch ( item.item_subclass )
+      {
+        case ITEM_SUBCLASS_WEAPON_AXE2:
+        case ITEM_SUBCLASS_WEAPON_MACE2:
+        case ITEM_SUBCLASS_WEAPON_POLEARM:
+        case ITEM_SUBCLASS_WEAPON_SWORD2:
+        case ITEM_SUBCLASS_WEAPON_STAFF:
+        case ITEM_SUBCLASS_WEAPON_GUN:
+        case ITEM_SUBCLASS_WEAPON_BOW:
+        case ITEM_SUBCLASS_WEAPON_CROSSBOW:
+        case ITEM_SUBCLASS_WEAPON_THROWN:
+          return 0;
+        default:
+          return 3;
+      }
+    case ITEM_CLASS_ARMOR:
+      switch ( item.inventory_type )
+      {
+        case INVTYPE_HEAD:
+        case INVTYPE_CHEST:
+        case INVTYPE_LEGS:
+        case INVTYPE_ROBE:
+          return 0;
+
+        case INVTYPE_SHOULDERS:
+        case INVTYPE_WAIST:
+        case INVTYPE_FEET:
+        case INVTYPE_HANDS:
+        case INVTYPE_TRINKET:
+          return 1;
+
+        case INVTYPE_NECK:
+        case INVTYPE_FINGER:
+        case INVTYPE_CLOAK:
+        case INVTYPE_WRISTS:
+          return 2;
+
+        case INVTYPE_WEAPONOFFHAND:
+        case INVTYPE_HOLDABLE:
+        case INVTYPE_SHIELD:
+          return 3;
+
+        default:
+          return -1;
+      }
+    default:
+      return -1;
+  }
+
+  return -1;
+}
+```
+
+. Calculate item budget
+
+Item budget is used as part of the stat scaling. The budget is calculated based on slot type and item quality.
+
+The end result is a lookup against the `rand_prop_data_t` based on item level, slot type (which of the 5 values) and which set of propdata to use depends on the item quality.
+
+First the prop data is obtained for the desired item level, then the item_budget is calculated from there. random property data is stored in the [rand_prop_points.inc](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/rand_prop_points.inc) generated file.
+
+```
+https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/rand_prop_points.inc
+```
+
+```c++
+    const random_prop_data_t& ilevel_data = dbc.random_property( new_ilevel );
+    //const random_prop_data_t& orig_data = dbc.random_property( item.level );
+
+    // Epic/Legendary
+    if ( item.parsed.data.quality == 4 || item.parsed.data.quality == 5 )
+    {
+      item_budget = ilevel_data.p_epic[ slot_type ];
+      //orig_budget = orig_data.p_epic[ slot_type ];
+    }
+    // Rare/Heirloom
+    else if ( item.parsed.data.quality == 3 || item.parsed.data.quality == 7 )
+    {
+      item_budget = ilevel_data.p_rare[ slot_type ];
+      //orig_budget = orig_data.p_rare[ slot_type ];
+    }
+    // Rest
+    else
+    {
+      item_budget = ilevel_data.p_uncommon[ slot_type ];
+      //orig_budget = orig_data.p_uncommon[ slot_type ];
+    }
+```
+
+
 ### Debugging
 
 `FILE.simc html=output.html output=output.txt debug=1` as the project 
@@ -8,7 +125,9 @@ command line parameter.
 
 Then place the `FILE.simc` file in the `.\vs\` folder.
 
-`player_t.init_items() calls item.init() to get item stats.
+`sc_player.cpp:1700:player_t.init_items()` calls `1777:item.init()` to get item stats.
+
+`item.cpp:1260:item_t::init()` 
 
 item mods are translated in util.cpp line 2026 @ translate_item_mod
 
