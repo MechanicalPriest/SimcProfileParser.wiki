@@ -1,4 +1,4 @@
-ItemData
+Item Data
 
 Generated file is [here](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/item_data.inc)
 ```
