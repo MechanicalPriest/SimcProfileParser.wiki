@@ -1,5 +1,3 @@
-Enumerations
-
 There are numerous enumerations used throughout for lookups and switch/case statements. Most are found in `data_enums.hh` (dbc based), some useful ones are also in `sc_enums.hpp` (simc specific).
 
 ```
