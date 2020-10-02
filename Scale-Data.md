@@ -1,4 +1,3 @@
-ScaleData
 
 Generated file is [here](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/sc_scale_data.inc)
 ```
