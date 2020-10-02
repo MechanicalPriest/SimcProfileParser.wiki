@@ -15,6 +15,12 @@ static spell_data_t __spell_data[16945] = {
 static spelleffect_data_t __spelleffect_data[24845] = {
 ```
 
+Other relevant values:
+```c++
+constexpr unsigned NUM_SPELL_FLAGS = 15;
+constexpr unsigned NUM_CLASS_FAMILY_FLAGS = 4;
+```
+
 Structure of spell_data_t :
 ```c++
 struct spell_data_t
