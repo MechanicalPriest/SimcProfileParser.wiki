@@ -1,4 +1,4 @@
-RandomPropData
+Random Prop Points
 
 Generated file is [here](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/rand_prop_points.inc)
 ```
