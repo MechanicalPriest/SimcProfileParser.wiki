@@ -1,5 +1,3 @@
-Spell Data
-
 Generated file is [here](https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/sc_spell_data.inc)
 ```
 https://github.com/simulationcraft/simc/blob/shadowlands/engine/dbc/generated/sc_spell_data.inc
