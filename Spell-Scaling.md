@@ -90,7 +90,7 @@ This is essentially the same as the -7 scaling for secondary stats, except we do
 `scaled_value = stat_budget * coefficient`
 
 ### Example 
-Using Flame of Battle (344118) spell effect from Misfiring Centurion Controller item (ilvl 226), at time of writing:
+Using Synaptic Feedback (344118) spell effect from Misfiring Centurion Controller item (ilvl 226), at time of writing:
 
 > Your spells and abilities have a chance to grant you 218 <Primary Stat> for 15 sec.
 
