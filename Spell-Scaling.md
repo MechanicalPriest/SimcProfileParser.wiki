@@ -38,3 +38,47 @@ Name             : Ember Blast (id=343538) [Scaling Spell (-8), Hidden]
 1. `scaled_value = damage_replace_stat * coefficient`
 2. `scaled_value = 40 * 455.4`
 3. `scaled_value = 18216`
+
+## Secondary Stat Proc Spell (-7 scaling)
+
+Formula for the -7 scaling on stat proc spell effects for items:
+
+`scaled_value = stat_budget * combat_rating_multi * coefficient`
+
+- `coefficient` comes from the relevant spells spelldata.
+- `stat_budget ` comes from `rand_prop_points.inc`. The file has an entry in the array (line) for each item level. `stat_budget` is the second value of the appropriate subarray inside the line.
+`combat_rating_multi` comes from the appropriate item level entry in the `__combat_ratings_mult_by_ilvl` array found in `sc_scale_datainc`. For trinkets it's the section designated "Trinket Multiplier", or the 3rd array entry. 
+
+### Example 
+Using Flame of Battle (336841) spell effect from Flame of Battle item (ilvl 226), at time of writing:
+
+> Grants you 1200 Versatility for 6 sec.
+
+`coefficient` in this example comes from Effect #1:
+```
+Name             : Flame of Battle (id=346746) [Scaling Spell (-7), Passive] 
+... snipped ...
+#1 (id=873535)   : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 561.4838 (coefficient=5.910356) | PvP Coefficient: 1.00000 | Target: Self (1)
+```
+`coefficient` = 5.910356
+
+`stat_budget ` comes from the 226 line in `rand_prop_points.inc`:
+
+```
+{ 226, 40, 58, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 } },
+                 ^
+```
+`stat_budget ` = 155
+
+`combat_rating_multi` comes from the "Trinket Multiplier" entry as part of the `__combat_ratings_mult_by_ilvl` array found in `sc_scale_datainc`.:
+```
+ 1.337507008, 1.332008983, 1.326497897, 1.320974466, 1.315439393,	//  225
+ 1.309893369, 1.304337073, 1.298771172, 1.293196323, 1.287613171,	//  230
+ ^
+```
+`combat_rating_multi` = 1.309893369
+
+1. `scaled_value = stat_budget * combat_rating_multi * coefficient`
+2. `scaled_value = 155 * 1.309893369 * 5.910356`
+3. `scaled_value = 1200`
