@@ -35,6 +35,6 @@ Name             : Ember Blast (id=343538) [Scaling Spell (-8), Hidden]
 
 `damage_replace_stat` = 40
 
-`scaled_value = damage_replace_stat * coefficient`
-`scaled_value = 40 * 455.4`
-`scaled_value = 18216`
+1. `scaled_value = damage_replace_stat * coefficient`
+2. `scaled_value = 40 * 455.4`
+3. `scaled_value = 18216`
