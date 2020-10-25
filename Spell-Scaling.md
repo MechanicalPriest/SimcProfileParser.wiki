@@ -1,0 +1,40 @@
+# Item Level Based Scaling
+
+## Healing Spell (-8 scaling)
+
+Formula for the -8 scaling on healing/damage spell effects for items:
+
+`scaled_value = damage_replace_stat * coefficient`
+
+- `coefficient` comes from the relevant healing spells spelldata.
+- `damage_replace_stat` comes from `rand_prop_points.inc`. The file has an entry in the array (line) for each item level. `damage_replace_stat` is the second value.
+
+### Example 
+Using Ember Focus (336866) spell effect from Brimming Ember Shard item (ilvl 226), at time of writing:
+
+> Channel on a friendly target to restore up to 18216 health over 6 sec split between all allies bathed in the 40 yd beam. Channel on an enemy target dealing up to 11799 Holy damage over 6 sec split amongst enemies caught in the 40 yd beam.
+
+`coefficient` in this example comes from Effect #1 for Damage, Effect #2 for Heal:
+```
+Name             : Ember Blast (id=343538) [Scaling Spell (-8), Hidden] 
+... snipped ...
+#1 (id=845412)   : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 7129.717 (coefficient=294.975) | PvP Coefficient: 1.00000 | Target: Self (1)
+#2 (id=845413)   : Apply Aura (6) | Dummy (4)
+                   Base Value: 0 | Scaled Value: 11007.28 (coefficient=455.4) | PvP Coefficient: 1.00000 | Target: Self (1)
+```
+- Healing coefficient: 455.4
+- Damage coefficient: 294.975
+
+`damage_replace_stat` comes from the 226 line in `rand_prop_points.inc`:
+
+```
+{ 226, 40, 58, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 } },
+       ^
+```
+
+`damage_replace_stat` = 40
+
+`scaled_value = damage_replace_stat * coefficient`
+`scaled_value = 40 * 455.4`
+`scaled_value = 18216`
