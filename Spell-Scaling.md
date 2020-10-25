@@ -1,5 +1,9 @@
 # Item Level Based Scaling
 
+1. [Healing Spell (-8 scaling)](#healing-spell--8-scaling)
+2. [Secondary Stat Proc Spell (-7 scaling)](#secondary-stat-proc-spell--7-scaling)
+3. [Primary Stat Proc Spell (-1 scaling)](#primary-stat-proc-spell--1-scaling)
+
 ## Healing Spell (-8 scaling)
 
 Formula for the -8 scaling on healing/damage spell effects for items:
