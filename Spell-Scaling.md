@@ -82,3 +82,35 @@ Name             : Flame of Battle (id=346746) [Scaling Spell (-7), Passive]
 1. `scaled_value = stat_budget * combat_rating_multi * coefficient`
 2. `scaled_value = 155 * 1.309893369 * 5.910356`
 3. `scaled_value = 1200`
+
+## Primary Stat Proc Spell (-1 scaling)
+
+This is essentially the same as the -7 scaling for secondary stats, except we don't apply the combat rating multiplier.
+
+`scaled_value = stat_budget * coefficient`
+
+### Example 
+Using Flame of Battle (344118) spell effect from Misfiring Centurion Controller item (ilvl 226), at time of writing:
+
+> Your spells and abilities have a chance to grant you 218 <Primary Stat> for 15 sec.
+
+`coefficient` in this example comes from Effect #1:
+```
+Name             : Synaptic Feedback (id=344118) [Scaling Spell (-1)] 
+... snipped ...
+#1 (id=868189)   : Apply Aura (6) | Attribute (29)
+                   Base Value: 0 | Scaled Value: 133.6129 (coefficient=1.406452) | PvP Coefficient: 1.00000 | Misc Value: -2 | Target: Self (1)
+```
+`coefficient` = 1.406452
+
+`stat_budget ` comes from the 226 line in `rand_prop_points.inc`:
+
+```
+{ 226, 40, 58, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 }, { 155, 116, 87, 77, 77 } },
+                 ^
+```
+`stat_budget ` = 155
+
+1. `scaled_value = stat_budget * combat_rating_multi * coefficient`
+2. `scaled_value = 155 * 1.406452`
+3. `scaled_value = 218`
